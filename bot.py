@@ -51,6 +51,9 @@ def check_date(d):
                     if 1<=day_i<=max_days:
                         return f'{day}.{month}.{year}'
     return False
+def print_expenses(rows):
+    for num, (exp_id, amount, category, comment, date) in enumerate(rows, 1):
+        print(f'{num}. Amount: {amount} / Category: {category} / Comment: {comment} / Date: {date}')
 def get_sum(user):
     conn=sqlite3.connect('expenses.db')
     c=conn.cursor()
@@ -69,9 +72,9 @@ def get_min(user):
     conn=sqlite3.connect('expenses.db')
     c=conn.cursor()
     c.execute('SELECT MIN(amount) FROM expenses WHERE user=?', (user,))
-    (max_min,)=c.fetchone()
+    (min_val,)=c.fetchone()
     conn.close()
-    return max_min
+    return min_val
 def add_expense(user, value, category, date_str, text_comment):
     if category=='':
         category='No category'
@@ -129,11 +132,11 @@ def start(user):
             else:
                 print('Max expense:', max_val)
         elif choise=='3':
-                    min_val=get_min(user)
-                    if min_val is None:
-                        print('List is empty')
-                    else:
-                        print('Min expense:', max_val)        
+            min_val=get_min(user)
+            if min_val is None:
+                print('List is empty')
+            else:
+                print('Min expense:', min_val)        
         elif choise=='5':
             while True:
                 value_raw=input('Enter new expense: ')
@@ -155,19 +158,20 @@ def start(user):
             if not row:
                 print('List is empty')
             else:
-                for exp_id, amount, category, comment, date in row:
-                    print(f'ID: {exp_id} / Amount: {amount} / Category: {category} / Comment: {comment} / Date: {date}')
+                print_expenses(row)
         elif choise=='8':
-            if get_count==0:
+            row=show_expenses(user)
+            if not row:
                 print('List is empty')
             else:
+                print_expenses(row)
                 while True:
-                    id_raw=input('Enter ID to delete: ')
-                    exp_id=(check_index(id_raw, user))
-                    if exp_id is not False:
-                        delete_expense(exp_id, user)
+                    num_raw=input('Enter number to delete: ')
+                    if num_raw.isdigit() and 1<=int(num_raw)<=len(row):
+                        real_id=row[int(num_raw)-1][0]
+                        delete_expense(real_id, user)
                         break
-                    print('Input error, enter existing ID')
+                    print('Input error, enter a number from the list')
         elif choise=='12':
             print('Count:', get_count(user))
         elif choise=='0':
